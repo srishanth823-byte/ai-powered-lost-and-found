@@ -1,0 +1,387 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --apple-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --apple-duration: 280ms;
+  --apple-bg: #FFFFFF;
+  --apple-text: #1D1D1F;
+  --apple-card-bg: #FFFFFF;
+  --apple-card-border: rgba(0, 0, 0, 0.07);
+  --apple-card-border-hover: rgba(0, 0, 0, 0.13);
+  --apple-card-subtle-border-hover: rgba(0, 0, 0, 0.12);
+  --apple-input-bg: #FFFFFF;
+  --apple-input-border: #D2D2D7;
+  --apple-input-border-hover: #B8B8BF;
+  --apple-input-text: #1D1D1F;
+  --apple-input-placeholder: #86868B;
+  --apple-nav-hover-bg: rgba(0, 0, 0, 0.042);
+  --apple-nav-hover-text: #1D1D1F;
+  --apple-nav-accent: #0071E3;
+  --apple-list-hover-bg: rgba(245, 245, 247, 0.72);
+  --apple-shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 16px rgba(0, 0, 0, 0.035);
+  --apple-shadow-float: 0 18px 36px -12px rgba(0, 0, 0, 0.1), 0 6px 16px -4px rgba(0, 0, 0, 0.045);
+  --apple-shadow-subtle: 0 10px 24px -10px rgba(0, 0, 0, 0.085), 0 3px 10px -2px rgba(0, 0, 0, 0.04);
+  --apple-shadow-dark-float: 0 22px 44px -14px rgba(0, 0, 0, 0.34), 0 8px 20px -6px rgba(0, 0, 0, 0.18);
+  --apple-shadow-primary-hover: 0 10px 22px -6px rgba(0, 113, 227, 0.36), 0 3px 10px -2px rgba(0, 113, 227, 0.2);
+  --apple-shadow-dark-btn: 0 10px 22px -6px rgba(29, 29, 31, 0.26), 0 3px 8px -2px rgba(29, 29, 31, 0.14);
+}
+
+.dark {
+  --apple-bg: #0B0B0D;
+  --apple-text: #F5F5F7;
+  --apple-card-bg: #161618;
+  --apple-card-border: rgba(255, 255, 255, 0.09);
+  --apple-card-border-hover: rgba(255, 255, 255, 0.18);
+  --apple-card-subtle-border-hover: rgba(255, 255, 255, 0.16);
+  --apple-input-bg: #1C1C1F;
+  --apple-input-border: rgba(255, 255, 255, 0.14);
+  --apple-input-border-hover: rgba(255, 255, 255, 0.24);
+  --apple-input-text: #F5F5F7;
+  --apple-input-placeholder: #8E8E93;
+  --apple-nav-hover-bg: rgba(255, 255, 255, 0.08);
+  --apple-nav-hover-text: #F5F5F7;
+  --apple-nav-accent: #0A84FF;
+  --apple-list-hover-bg: rgba(255, 255, 255, 0.045);
+  --apple-shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.28), 0 4px 16px rgba(0, 0, 0, 0.22);
+  --apple-shadow-float: 0 20px 42px -12px rgba(0, 0, 0, 0.55), 0 6px 18px -4px rgba(0, 0, 0, 0.35);
+  --apple-shadow-subtle: 0 12px 28px -10px rgba(0, 0, 0, 0.45), 0 3px 10px -2px rgba(0, 0, 0, 0.28);
+  --apple-shadow-dark-float: 0 24px 48px -14px rgba(0, 0, 0, 0.65), 0 8px 22px -6px rgba(0, 0, 0, 0.42);
+  --apple-shadow-primary-hover: 0 10px 24px -6px rgba(10, 132, 255, 0.42), 0 3px 10px -2px rgba(10, 132, 255, 0.24);
+  --apple-shadow-dark-btn: 0 10px 24px -6px rgba(0, 0, 0, 0.5), 0 3px 8px -2px rgba(0, 0, 0, 0.3);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    scroll-behavior: smooth;
+    color: var(--apple-text);
+    background-color: var(--apple-bg);
+    line-height: 1.5;
+  }
+
+  html.dark {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--apple-nav-accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   1. Crisp Layered Card Surface & Pure Vertical Lift (No Text Scaling / Blur)
+   ========================================================================== */
+.apple-card {
+  background-color: var(--apple-card-bg);
+  border: 1px solid var(--apple-card-border);
+  box-shadow: var(--apple-shadow-rest);
+}
+
+.apple-card-hover {
+  transition:
+    transform var(--apple-duration) var(--apple-ease),
+    box-shadow var(--apple-duration) var(--apple-ease),
+    border-color var(--apple-duration) var(--apple-ease),
+    background-color var(--apple-duration) var(--apple-ease);
+}
+
+.apple-card-subtle-hover {
+  transition:
+    transform var(--apple-duration) var(--apple-ease),
+    box-shadow var(--apple-duration) var(--apple-ease),
+    border-color var(--apple-duration) var(--apple-ease),
+    background-color var(--apple-duration) var(--apple-ease);
+}
+
+.apple-card-dark-hover {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    transform var(--apple-duration) var(--apple-ease),
+    box-shadow var(--apple-duration) var(--apple-ease),
+    border-color var(--apple-duration) var(--apple-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .apple-card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--apple-shadow-float);
+    border-color: var(--apple-card-border-hover);
+  }
+
+  .apple-card-subtle-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--apple-shadow-subtle);
+    border-color: var(--apple-card-subtle-border-hover);
+  }
+
+  .apple-card-dark-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--apple-shadow-dark-float);
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+}
+
+.apple-card-hover:active,
+.apple-card-subtle-hover:active,
+.apple-card-dark-hover:active {
+  transform: translateY(-1px);
+  transition-duration: 120ms;
+}
+
+/* ==========================================================================
+   2. Crisp Tactile Button Interactions (Integer Lift & Shadow, Zero Text Scale)
+   ========================================================================== */
+.apple-btn {
+  position: relative;
+  transition:
+    transform var(--apple-duration) var(--apple-ease),
+    background-color 220ms var(--apple-ease),
+    color 220ms var(--apple-ease),
+    border-color 220ms var(--apple-ease),
+    box-shadow var(--apple-duration) var(--apple-ease);
+}
+
+.apple-btn .btn-arrow,
+.apple-btn .btn-arrow-left,
+.apple-btn .btn-icon {
+  transition: transform var(--apple-duration) var(--apple-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .apple-btn:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+
+  .apple-btn-primary:not(:disabled):hover {
+    box-shadow: var(--apple-shadow-primary-hover);
+  }
+
+  .apple-btn-dark:not(:disabled):hover {
+    box-shadow: var(--apple-shadow-dark-btn);
+  }
+
+  .apple-btn-secondary:not(:disabled):hover {
+    box-shadow: var(--apple-shadow-subtle);
+  }
+
+  .apple-btn:not(:disabled):hover .btn-arrow {
+    transform: translateX(3px);
+  }
+
+  .apple-btn:not(:disabled):hover .btn-arrow-left {
+    transform: translateX(-3px);
+  }
+
+  .apple-btn:not(:disabled):hover .btn-icon {
+    transform: translateY(-1px);
+  }
+}
+
+.apple-btn:not(:disabled):active {
+  transform: translateY(0);
+  transition-duration: 110ms;
+}
+
+/* Tactile link micro-interaction with animated arrow */
+.apple-link {
+  transition: color 220ms var(--apple-ease), opacity 220ms var(--apple-ease);
+}
+
+.apple-link .btn-arrow,
+.apple-link .btn-arrow-left {
+  transition: transform var(--apple-duration) var(--apple-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .apple-link:hover .btn-arrow {
+    transform: translateX(3px);
+  }
+
+  .apple-link:hover .btn-arrow-left {
+    transform: translateX(-3px);
+  }
+}
+
+.apple-link:active {
+  opacity: 0.72;
+}
+
+/* ==========================================================================
+   3. Image Hover Zoom (1.03x Isolated Strictly to Media <img> Elements)
+   ========================================================================== */
+.apple-img-zoom {
+  transition: transform 360ms var(--apple-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .apple-img-zoom,
+  .apple-img-container:hover .apple-img-zoom {
+    transform: scale(1.03);
+  }
+}
+
+/* ==========================================================================
+   4. Navigation Hover Highlights & Animated Underline Indicator
+   ========================================================================== */
+.apple-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  transition:
+    color 240ms var(--apple-ease),
+    background-color 240ms var(--apple-ease);
+}
+
+.apple-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 2px;
+  height: 1.5px;
+  border-radius: 9999px;
+  background-color: var(--apple-nav-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition:
+    transform 280ms var(--apple-ease),
+    opacity 220ms var(--apple-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .apple-nav-link:hover {
+    color: var(--apple-nav-hover-text);
+    background-color: var(--apple-nav-hover-bg);
+  }
+
+  .apple-nav-link:hover::after {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.apple-nav-link:active {
+  opacity: 0.76;
+}
+
+/* Sidebar Nav Item Micro-Interaction */
+.apple-sidebar-link {
+  position: relative;
+  transition:
+    transform 240ms var(--apple-ease),
+    background-color 220ms var(--apple-ease),
+    color 220ms var(--apple-ease),
+    box-shadow 240ms var(--apple-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .apple-sidebar-link:not([data-active="true"]):hover {
+    transform: translateX(3px);
+    background-color: var(--apple-nav-hover-bg);
+    color: var(--apple-nav-hover-text);
+  }
+}
+
+.apple-sidebar-link:active {
+  opacity: 0.82;
+}
+
+/* Interactive Table Row & List Row Hover */
+.apple-list-row {
+  transition: background-color 220ms var(--apple-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .apple-list-row:hover {
+    background-color: var(--apple-list-hover-bg);
+  }
+}
+
+/* ==========================================================================
+   5. Apple Form Inputs
+   ========================================================================== */
+.apple-input {
+  width: 100%;
+  background-color: var(--apple-input-bg);
+  border: 1px solid var(--apple-input-border);
+  border-radius: 12px;
+  color: var(--apple-input-text);
+  transition:
+    border-color 200ms var(--apple-ease),
+    box-shadow 200ms var(--apple-ease),
+    background-color 200ms var(--apple-ease);
+}
+
+.apple-input::placeholder {
+  color: var(--apple-input-placeholder);
+}
+
+.apple-input:hover {
+  border-color: var(--apple-input-border-hover);
+}
+
+.apple-input:focus {
+  outline: none;
+  border-color: var(--apple-nav-accent);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.16);
+}
+
+.dark .apple-input:focus {
+  box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.24);
+}
+
+/* ==========================================================================
+   6. Accessibility: Reduced Motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .apple-card-hover:hover,
+  .apple-card-subtle-hover:hover,
+  .apple-card-dark-hover:hover,
+  .apple-btn:hover,
+  .apple-sidebar-link:hover,
+  .group:hover .apple-img-zoom,
+  .apple-img-container:hover .apple-img-zoom {
+    transform: none !important;
+  }
+}

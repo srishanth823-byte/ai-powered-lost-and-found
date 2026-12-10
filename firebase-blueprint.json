@@ -1,0 +1,808 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Private user account profile containing PII, strictly restricted to owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "campusRole": {
+          "type": "string",
+          "enum": ["student", "faculty", "staff", "visitor"]
+        },
+        "organization": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "campusRole", "organization", "photoURL", "status", "createdAt", "updatedAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Trusted administrator roster granting administrative access.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "ItemReport": {
+      "title": "ItemReport",
+      "description": "Public lost or found item report without private contact info or secret identifying marks.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["lost", "found"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Electronics", "Wallets & IDs", "Keys", "Audio", "Books & Notes", "Bags & Accessories", "Water Bottles", "Other"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1200
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "campusZone": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "eventDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "eventTime": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "aiSummary": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "aiTags": {
+          "type": "array",
+          "description": "Up to 8 AI-extracted item tags"
+        },
+        "verificationQuestions": {
+          "type": "array",
+          "description": "Up to 5 non-sensitive ownership verification prompts"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "matched", "under_verification", "approved", "returned", "flagged", "removed"]
+        },
+        "reporterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "isSample": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["type", "title", "category", "description", "location", "campusZone", "eventDate", "eventTime", "imageUrl", "aiSummary", "aiTags", "verificationQuestions", "status", "reporterId", "reporterName", "isSample", "createdAt", "updatedAt"]
+    },
+    "ReportPrivateVerification": {
+      "title": "ReportPrivateVerification",
+      "description": "Strictly isolated secret identifying marks and grading notes for a report, accessible only to the reporter and admins.",
+      "type": "object",
+      "properties": {
+        "reportId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hiddenIdentifyingMarks": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "expectedAnswersSummary": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["reportId", "reporterId", "hiddenIdentifyingMarks", "expectedAnswersSummary", "updatedAt"]
+    },
+    "ItemMatch": {
+      "title": "ItemMatch",
+      "description": "AI-identified potential match pairing a lost report and a found report.",
+      "type": "object",
+      "properties": {
+        "lostReportId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "foundReportId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lostReportTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "foundReportTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "lostOwnerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "foundReporterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participantIds": {
+          "type": "array",
+          "description": "Exactly 2 UIDs: lostOwnerId and foundReporterId"
+        },
+        "confidenceScore": {
+          "type": "number"
+        },
+        "visualScore": {
+          "type": "number"
+        },
+        "textScore": {
+          "type": "number"
+        },
+        "locationTimeScore": {
+          "type": "number"
+        },
+        "reasoning": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "verificationQuestions": {
+          "type": "array",
+          "description": "Up to 5 AI-generated verification questions"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["suggested", "claim_submitted", "verified", "dismissed"]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["lostReportId", "foundReportId", "lostReportTitle", "foundReportTitle", "lostOwnerId", "foundReporterId", "participantIds", "confidenceScore", "visualScore", "textScore", "locationTimeScore", "reasoning", "verificationQuestions", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Claim": {
+      "title": "Claim",
+      "description": "Ownership verification submission and recovery handoff record between claimant and finder.",
+      "type": "object",
+      "properties": {
+        "reportId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lostReportId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "matchId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reportTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "claimantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "claimantName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "finderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "finderName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "participantIds": {
+          "type": "array",
+          "description": "Exactly 2 UIDs: claimantId and finderId"
+        },
+        "questions": {
+          "type": "array",
+          "description": "Up to 6 verification questions (including extra private verification prompts when required)"
+        },
+        "answers": {
+          "type": "array",
+          "description": "Up to 6 claimant answers"
+        },
+        "aiVerificationScore": {
+          "type": "number"
+        },
+        "aiVerificationVerdict": {
+          "type": "string",
+          "enum": ["strong_match", "needs_review", "weak_match"]
+        },
+        "aiVerificationNotes": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "under_verification", "approved", "returned", "rejected", "disputed"]
+        },
+        "handoffLocation": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "handoffTime": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["reportId", "lostReportId", "matchId", "reportTitle", "claimantId", "claimantName", "finderId", "finderName", "participantIds", "questions", "answers", "aiVerificationScore", "aiVerificationVerdict", "aiVerificationNotes", "status", "handoffLocation", "handoffTime", "createdAt", "updatedAt"]
+    },
+    "ClaimMessage": {
+      "title": "ClaimMessage",
+      "description": "Privacy-preserving relay message between claimant and finder for coordinating item return.",
+      "type": "object",
+      "properties": {
+        "claimId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["owner", "finder", "admin"]
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["claimId", "senderId", "senderName", "senderRole", "body", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-scoped notification for AI matches, claim status updates, and relay messages.",
+      "type": "object",
+      "properties": {
+        "recipientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["match_found", "claim_submitted", "claim_approved", "claim_rejected", "item_returned", "message_received", "admin_notice", "security_alert"]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "linkPath": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "relatedId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "isRead": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["recipientId", "senderId", "type", "title", "message", "linkPath", "relatedId", "isRead", "createdAt"]
+    },
+    "SystemMeta": {
+      "title": "SystemMeta",
+      "description": "Sentinel metadata document preventing duplicate demo seeding.",
+      "type": "object",
+      "properties": {
+        "seeded": {
+          "type": "boolean"
+        },
+        "seededBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["seeded", "seededBy", "updatedAt"]
+    },
+    "ReportImage": {
+      "title": "ReportImage",
+      "description": "Persistent compressed item photograph stored in Firestore so user uploads survive container restarts and browser refreshes.",
+      "type": "object",
+      "properties": {
+        "imageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uploaderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png", "image/webp"]
+        },
+        "sizeBytes": {
+          "type": "number"
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 480000
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "private"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["imageId", "uploaderId", "mimeType", "sizeBytes", "dataUrl", "visibility", "createdAt"]
+    },
+    "SecurityProfile": {
+      "title": "SecurityProfile",
+      "description": "Admin-only behavioral fraud risk profile for an individual account. Strictly hidden from ordinary users.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "userEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "riskScore": {
+          "type": "number"
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"]
+        },
+        "restrictionStatus": {
+          "type": "string",
+          "enum": ["none", "extra_verification", "cooldown", "restricted"]
+        },
+        "adminReviewStatus": {
+          "type": "string",
+          "enum": ["none", "pending_review", "monitoring", "cleared", "restricted"]
+        },
+        "totalClaims": {
+          "type": "number"
+        },
+        "unsuccessfulClaims": {
+          "type": "number"
+        },
+        "successfulClaims": {
+          "type": "number"
+        },
+        "riskExplanation": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "userName", "userEmail", "riskScore", "riskLevel", "restrictionStatus", "adminReviewStatus", "totalClaims", "unsuccessfulClaims", "successfulClaims", "riskExplanation", "adminNotes", "updatedAt"]
+    },
+    "SecurityAlert": {
+      "title": "SecurityAlert",
+      "description": "Admin-only real-time security notification triggered by suspicious claiming activity.",
+      "type": "object",
+      "properties": {
+        "alertId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["alertId", "userId", "userName", "severity", "code", "title", "message", "status", "createdAt", "updatedAt"]
+    },
+    "SecurityAuditLog": {
+      "title": "SecurityAuditLog",
+      "description": "Immutable administrative security decision and policy change audit record.",
+      "type": "object",
+      "properties": {
+        "logId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": ["admin", "system", "user"]
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "targetUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["logId", "actorId", "actorEmail", "actorRole", "action", "targetUserId", "summary", "createdAt"]
+    },
+    "SecurityConfig": {
+      "title": "SecurityConfig",
+      "description": "Admin-configurable claim rate limits and behavioral fraud scoring thresholds.",
+      "type": "object",
+      "properties": {
+        "maxClaimsPerHour": { "type": "number" },
+        "maxClaimsPer24Hours": { "type": "number" },
+        "failedClaimsBeforeExtraVerification": { "type": "number" },
+        "failedClaimsBeforeCooldown": { "type": "number" },
+        "unrelatedCategoriesThreshold": { "type": "number" },
+        "cooldownMinutes": { "type": "number" },
+        "mediumRiskThreshold": { "type": "number" },
+        "highRiskThreshold": { "type": "number" },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["maxClaimsPerHour", "maxClaimsPer24Hours", "failedClaimsBeforeExtraVerification", "failedClaimsBeforeCooldown", "unrelatedCategoriesThreshold", "cooldownMinutes", "mediumRiskThreshold", "highRiskThreshold", "updatedBy", "updatedAt"]
+    },
+    "ReviewRequest": {
+      "title": "ReviewRequest",
+      "description": "Fairness appeal submitted by a user requesting administrator review of a claim cooldown or extra-verification flag.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "userEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "denied"]
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "resolutionNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "userName", "userEmail", "reason", "status", "reviewedBy", "resolutionNotes", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user account profiles isolated to owner and admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Trusted administrator directory."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ItemReport" },
+      "description": "Lost and found item listings (public metadata only, zero PII or secret marks)."
+    },
+    "/reports/{reportId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/ReportPrivateVerification" },
+      "description": "Private ownership-verification marks readable only by the reporter and admins."
+    },
+    "/reportImages/{imageId}": {
+      "schema": { "$ref": "#/entities/ReportImage" },
+      "description": "Persistent compressed item photographs backing uploaded report imagery."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/ItemMatch" },
+      "description": "AI-generated match records linking lost and found reports."
+    },
+    "/claims/{claimId}": {
+      "schema": { "$ref": "#/entities/Claim" },
+      "description": "Ownership verification claims and recovery status tracking."
+    },
+    "/claims/{claimId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ClaimMessage" },
+      "description": "Private relay chat messages scoped to verified claim participants."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User alerts for AI matches and recovery updates."
+    },
+    "/system/{metaId}": {
+      "schema": { "$ref": "#/entities/SystemMeta" },
+      "description": "System sentinel document for one-time demo catalog seeding."
+    },
+    "/securityProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/SecurityProfile" },
+      "description": "Admin-only behavioral fraud risk summaries synced from the fraud detection engine."
+    },
+    "/securityAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/SecurityAlert" },
+      "description": "Admin-only real-time suspicious claim alerts."
+    },
+    "/securityAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SecurityAuditLog" },
+      "description": "Immutable administrative security audit trail."
+    },
+    "/securityConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SecurityConfig" },
+      "description": "Admin-configurable rate limiting and fraud risk threshold policy."
+    },
+    "/reviewRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ReviewRequest" },
+      "description": "User fairness appeals requesting administrator review of a temporary claim restriction."
+    }
+  }
+}

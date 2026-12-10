@@ -1,0 +1,6 @@
+{
+  "name": "Retrace — AI Lost & Found Platform",
+  "description": "Centralized AI-powered Lost & Found platform for campuses, public spaces, and events with visual matching, ownership verification, and privacy-preserving recovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
